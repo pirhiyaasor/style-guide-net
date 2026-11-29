@@ -133,6 +133,8 @@ Each check states **what to do** and **what must be true**. Values come from the
 | TOK-05 | Inspect the border of every input, select, underline input and filter control | It uses `--border-field` `#878ca0`. Cards, dividers and buttons still use `--border-1` |
 | TOK-06 | Hover a row, a menu item and a rail item; then look at an active item and an open-document row | Hover = `#d6e6fa`, active = `#e8eff9`, open row = `#cadcf5`. The three are never swapped (§1) |
 | TOK-07 | Check the font on Hebrew and Latin text | Rubik everywhere, with the listed fallbacks |
+| TOK-08 | Search component CSS for hex, `rgb()`/`rgba()` and shadow values | None outside the `:root` token block (design §2, IGDS R-IGDS-03). Exception: width literals inside `@media` (design §6.1) |
+| TOK-09 | Search CSS for `left`, `right`, `margin-left/right`, `padding-left/right`, `border-left/right`, `text-align:left/right` | None; logical properties only (design §1, IGDS R-RTL-02). Visual result in RTL is unchanged |
 
 ### 4.2 Page frame: layout (`SHELL`) [§3.1, §3.4](design.md#3-page-frame-app-shell)
 
@@ -232,13 +234,21 @@ For each component, check **every state** in its design.md table: default, hover
 
 | ID | Check | Pass when |
 |---|---|---|
-| RSP-01 | Resize across every breakpoint in section 3.2 | Each change in the §6 table happens at the listed width, not before or after |
-| RSP-02 | At 860 and below, open the drawer | ☰ in the header; drawer slides in from the right (284, max 86vw), dark backdrop, page scroll locked. Compare [`32-mobile-drawer.png`](screenshots/32-mobile-drawer.png) |
+| RSP-01 | Resize across every breakpoint in design §6.1 | Each change in the §6.1 table happens at the listed width, not before or after. New rules (RSP-08..10) switch only at an IGDS width (768, 1200) or at 860 for the drawer |
+| RSP-02 | Home page, at 860 and below: open the drawer | ☰ in the header; drawer slides in from the right (284, max 86vw), dark backdrop, page scroll locked. Compare [`32-mobile-drawer.png`](screenshots/32-mobile-drawer.png) |
 | RSP-03 | In the drawer, open an item with a sub-menu | The sub-menu opens **inside** the drawer, indented, not as a floating fly-out |
 | RSP-04 | Close the drawer: backdrop, ✕, an item that needs sign-in, a hash change | Each one closes it |
 | RSP-05 | At 320px | No horizontal scroll of the page; nothing cut off (WCAG 1.4.10) |
 | RSP-06 | At 640 and below, as a guest | Registration and "why log in" links are inside the login menu |
 | RSP-07 | Breadcrumbs on mobile | Wrap to more lines; never truncated |
+| RSP-08 | Inner pages (`decisions.html`, `index.html`) at 860 and below | The rail becomes the same drawer as the home page (design §6.4 rule 1). The header is **not** checked against a mobile spec until the open decision in design §6.3 R2 is made **[Rec]** |
+| RSP-09 | Below 1200 (`--bp-desktop-s`), open a case and a document | The case menu starts collapsed; the PDF opens over the full content area, and ✕ returns to the table **[Rec]** |
+| RSP-10 | Wide tables below 768 (`--bp-tablet`), e.g. at 375 | Only the table scrolls, inside its container; the first column stays visible; a fade shows more columns exist **[Rec]** |
+| RSP-11 | Browser text zoom 200% | No text is clipped or overlapping; nothing is lost (WCAG 1.4.4) |
+| RSP-12 | Rotate a phone or tablet | Works in portrait and landscape (WCAG 1.3.4) |
+| RSP-13 | On a touch device, open everything that opens on hover on desktop (login menu, ⓘ, fly-outs) | Each one opens on tap and closes on a second tap or a tap outside |
+| RSP-14 | Compare font sizes at 375 and 1440 | The same sizes from design §2 at both widths; text isn't shrunk on mobile |
+| RSP-15 | Long values (case names, document titles) | Truncated with `…` only where the full value is available elsewhere; case numbers, dates, errors and breadcrumbs are never truncated **[Rec]** |
 
 ### 4.8 Accessibility (`A11Y`) [§7](design.md#7-accessibility)
 
@@ -246,19 +256,28 @@ For each component, check **every state** in its design.md table: default, hover
 
 | ID | Check | Pass when |
 |---|---|---|
-| A11Y-01 | Run an automated scan (axe DevTools or Lighthouse) on every screen and every open state | No serious or critical violations. Automated scans don't replace the manual checks below |
-| A11Y-02 | Measure text contrast with a contrast checker | ≥ 4.5:1 for normal text, ≥ 3:1 for large text. Pay attention to `--fg-3` text and placeholders |
+| A11Y-01 | Run an automated scan (axe DevTools or Lighthouse) on every screen and every open state | No serious or critical violations. Automated scans don't replace the manual checks below. Recommended: run the same scan automatically on every PR (`@axe-core/playwright`), as IGDS R-A11Y-02 requires |
+| A11Y-02 | Measure text contrast with a contrast checker | ≥ 4.5:1 for normal text, ≥ 3:1 for large text. Pay attention to `--fg-3` text, placeholders, azure links on tinted backgrounds and red error text (A11Y-19, A11Y-20) |
 | A11Y-03 | Measure field-border contrast | ≥ 3:1 against the background (`--border-field`) |
 | A11Y-04 | Check text on tinted backgrounds (hover, active item, open row) | Text that carries information uses `--fg-1` / `#001E40`, not `--fg-2` or `--fg-3` (§7.2 usage rule) |
 | A11Y-05 | Measure interactive targets on desktop | ≥ 24×24 (WCAG 2.5.8) |
 | A11Y-06 | Keyboard only: complete every acceptance task in §7.3 | All tasks complete without a mouse; focus is always visible; no keyboard trap |
 | A11Y-07 | Check focus order | Follows the visual RTL order |
 | A11Y-08 | NVDA + Chrome and NVDA + Firefox: go through the §7.3 table | Every component announces as in the "Expected announcement" column (items marked **[Rec]** only once built) |
-| A11Y-09 | Zoom to 200% | All content readable and usable. **Known open gaps 5 and 6 in §7.2** (sticky header) are logged, not re-reported |
+| A11Y-09 | Zoom to 200% | All content readable and usable. **Known gap 6 in §7.2** (fixed header height; the header stays as it is by decision) is logged, not re-reported |
 | A11Y-10 | Turn on `prefers-reduced-motion` | Table and PDF transitions and any shimmer are off |
 | A11Y-11 | Check states without colour | Every active, selected or error state has a non-colour marker too (weight, bar, ✓, icon or text) |
 | A11Y-12 | Check every image and icon-only button | Meaningful alt text or `aria-label`; decorative images have empty alt |
 | A11Y-13 | Check PDFs opened in the viewer | The document itself meets IS 5568 Part 2 (tagged, readable by NVDA) |
+| A11Y-14 | Load each page and press Tab once (design §7.5) | The first focus is the "skip to content" link, shown at the top inline-start corner in the Primary button style. Enter moves focus to `<main>`; the next Tab reaches the first control in the content, not the header or rail |
+| A11Y-15 | Scroll down a long page, then Tab and Shift+Tab through the content | The focused element is never hidden under the sticky header (`scroll-padding-top`, §7.2 #5). The header looks and behaves as before |
+| A11Y-16 | NVDA: press `D` and `NVDA+F7` → Landmarks on each page | banner, navigation (rail, and the case menu on the case screen, each with its own name), main, contentinfo. Breadcrumbs are a named navigation |
+| A11Y-17 | NVDA: press `H` / `1` on each page, or check the heading outline | Exactly one `<h1>` per page (on the case screen: the case title); no skipped levels; nothing moved visually |
+| A11Y-18 | Inspect rail items, fly-out items and other navigation | Items that go to a page are `<a href>` (announced "link", can open in a new tab); items that open a menu are buttons with `aria-expanded`. No `div` with a click handler |
+| A11Y-19 | Find every link and link-button and check its background (design §2.1 rule) | Azure `#2a6fdb` text appears **only on white**. On `#f4f8fc`, `#eff5fd`, `#f2f6fd`, `#eef3fb` (service cards), tint, hover or the active row, the text is navy `#0a3b8f` |
+| A11Y-20 | Trigger a field error and an error summary; measure the text | Error text is `--negative-text` `#b8233a` (≥ 5.4:1 on white, `#f4f8fc` and tint). `#d83a52` appears only as the field border and the bell badge, never as text |
+| A11Y-21 | Measure the "closed" status tag (`cvs-statusdone`) | Text `#b4310f` on `#ffe4d9`: 5.12:1. Not `#c2410c` |
+| A11Y-22 | Search the CSS and screens for `--warning-color` / `#fdab3d` | Used only as a background with dark text on it. Never as text, as an icon's only colour or as an information-carrying border |
 
 ### 4.9 UX behaviour (`UX`) [§8](design.md#8-supplementary-ux-guidelines)
 
@@ -279,6 +298,11 @@ Checks marked **[Rec]** apply only once the team builds that recommendation.
 | UX-11 | Type a full case number | Focus moves to the next field; backspace in an empty field goes back **[Rec]** |
 | UX-12 | Sort and filter a table, open a document's views list, go back | Scroll, sort and filters are kept **[Rec]** |
 | UX-13 | On a touch device, tap small controls (icon buttons, columns button, collapse button, Clear) | Hit area ≥ 44×44 without the visual size changing; neighbouring controls don't get tapped by mistake **[Rec]** |
+| UX-14 | Land on each inner page with no context (Trunk Test, design §8.9) | Within a few seconds you can tell the site, the page, the main sections, the main action, your place in the structure (breadcrumbs, active rail item) and where search is |
+| UX-15 | Hover over non-clickable elements (tags, overview values, non-sorting headers) | No hover state and no pointer cursor **[Rec]** |
+| UX-16 | Inspect every icon-only button | It has an `aria-label` and a `title` tooltip **[Rec]** |
+| UX-17 | On a phone, focus a case-number field | The number keypad opens (`inputmode="numeric"`); header fields only after approval **[Rec]** |
+| UX-18 | Find each irreversible action (filing, payment, deleting an attachment) | It isn't next to a frequent action with the same look, and it is the only kind that asks for confirmation **[Rec]** |
 
 ---
 
