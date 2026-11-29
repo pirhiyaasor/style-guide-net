@@ -109,6 +109,11 @@
 | `--disabled-background-color` | – | `#ecedf5` (disabled select: `#f7f9fc`) |
 | `--backdrop-color` | – | `rgba(41,47,76,.7)` (mobile drawer: `--backdrop-drawer` `rgba(6,30,64,.32)`) |
 
+> ⚠️ **Scope of `--border-field` and the darker placeholder: input fields only.**
+> - **Applies to:** form controls the user types into or picks from: `input`, `select`, the underline input (`.dc-input`), the header search fields and the table filter controls (`.cvs-filtbtn` / `.cvs-filt`). The darker placeholder (`--fg-3`) applies only to text **inside** those fields.
+> - **Does not apply to:** table borders and row dividers (`--row-divider`, `--border-2`), cards, panels, dividers, buttons, the rail divider, or any other line. Those keep their current values (`--border-1`, `--border-2`, `--rail-divider`, `--row-divider*`) and **do not get darker**.
+> - **Why:** WCAG 1.4.11 asks for 3:1 only on the border that identifies a control. Decorative and structural lines are exempt, so darkening them would add visual weight with no accessibility gain.
+
 ### 2.3 Colours: semantic states and tags
 
 | State | Value |
@@ -795,9 +800,9 @@ These rules apply to every page, at every width. None of them changes a desktop 
 
 | # | Gap | Measured before | Criterion | Status |
 |---|---|---|---|---|
-| 1 | **Field borders** too weak against the background | `--border-1` `#c3c6d4`: 1.7:1; filters `#cfdaea`: 1.41:1; underline `#cbd6e6`: 1.47:1; home field `#dce4f0`: 1.25:1. Required 3:1 | 1.4.11 | ✅ **Fixed.** New token `--border-field` `#878ca0` for all field borders: **3.34:1** on white and 3.04:1 or better on every neutral background. `--border-1` is unchanged and stays for decorative lines. Hover (`--fg-2`) and focus (navy) stay darker than the default border |
+| 1 | **Field borders** too weak against the background (**input fields only**, see the scope rule in 2.2) | `--border-1` `#c3c6d4`: 1.7:1; filters `#cfdaea`: 1.41:1; underline `#cbd6e6`: 1.47:1; home field `#dce4f0`: 1.25:1. Required 3:1 | 1.4.11 | ✅ **Fixed.** New token `--border-field` `#878ca0` for all field borders: **3.34:1** on white and 3.04:1 or better on every neutral background. `--border-1` is unchanged and stays for decorative lines. Hover (`--fg-2`) and focus (navy) stay darker than the default border |
 | 2 | **`--fg-3` text** `#9699a6` | 2.84:1 on white, 2.66:1 on `#f4f8fc`. Required 4.5:1 | 1.4.3 | ✅ **Fixed.** `--fg-3` = `#6c6e81`: **5.02:1** on white and 4.58:1 or better on every neutral background (`#f4f8fc`, `#eff5fd`, `#f6f7fb`). The old value is kept as `--fg-disabled` for disabled states only, which are exempt |
-| 3 | **Placeholder** `#c2c9d4` | 1.67:1. It shows the number format, so it carries information | 1.4.3 | ✅ **Fixed.** All placeholders (forms and the header search bar) use `--fg-3` `#6c6e81`, 5.02:1. The difference from a typed value (`--fg-1`) is kept |
+| 3 | **Placeholder** `#c2c9d4` | 1.67:1. It shows the number format, so it carries information | 1.4.3 | ✅ **Fixed.** All placeholders (forms and the header search bar; text inside input fields only) use `--fg-3` `#6c6e81`, 5.02:1. The difference from a typed value (`--fg-1`) is kept |
 | 4 | **Columns button** `.cvs-colscfg` | 22×22 | 2.5.8 | ✅ **Fixed.** 24×24. The 17px icon and its centre do not move: `top:6px; inset-inline-start:5px` |
 | 5 | **Sticky header hides focus** | An element that receives focus while scrolling can be hidden under the header | 2.4.11 | ✅ **Fixed without touching the header.** `html { scroll-padding-top: var(--cvs-hdr-h, 62px); }`: when focus moves to an element, the browser scrolls it below the header instead of under it. The header itself (height, position, content) is unchanged |
 | 6 | **Fixed-height header at 200% zoom** | `height:62px` may clip text when enlarged | 1.4.4 / 1.4.12 | ⏸ **Decided (29.11.2026): the header stays as it is.** Note: 1.4.4 is part of WCAG 2.0, so this is also a gap against IS 5568 itself, and a non-waivable control in IGDS (R-A11Y-01). It is listed as a known limitation in the accessibility statement |
@@ -811,7 +816,7 @@ These rules apply to every page, at every width. None of them changes a desktop 
 
 > **Usage rule on tinted backgrounds:** the new values were checked on every neutral background (white, `#fbfcfe`, `#f4f8fc`, `#eff5fd`, `#f6f7fb`). On the light-blue state backgrounds, tint `#e8eff9` (4.34:1), hover `#d6e6fa` (3.96:1) and active row `#cadcf5` (3.6:1), `--fg-3` no longer reaches 4.5:1. There, text that carries information uses `--fg-1` / `#001E40`, as table rows already do. This is a usage rule, not a colour change. `--fg-2` also fails on the active row (3.93:1), so the rule applies to it as well.
 >
-> **Visual effect of the fixes:** field borders are darker; tertiary text (counts, dates, helper text, placeholders) is darker and close in tone to `--fg-2`, so the hierarchy between the two relies more on size and weight; the columns button grew by 2px; error text and the "closed" tag text are slightly darker red; links on tinted backgrounds are navy instead of azure. All other colours, sizes and the header are unchanged.
+> **Visual effect of the fixes:** input-field borders are darker (table, card and divider lines are **not**: see 2.2); tertiary text (counts, dates, helper text, placeholders) is darker and close in tone to `--fg-2`, so the hierarchy between the two relies more on size and weight; the columns button grew by 2px; error text and the "closed" tag text are slightly darker red; links on tinted backgrounds are navy instead of azure. All other colours, sizes and the header are unchanged.
 
 Other measured values that **pass**: `--fg-2` on white 5.48:1 · navy on tint 8.92:1 · navy on hover 8.14:1 · azure link on white 4.78:1 · white badge on red 4.52:1 · all tag pairs 4.6–5.8:1 · azure focus ring against tint 4.13:1 (3:1 required).
 

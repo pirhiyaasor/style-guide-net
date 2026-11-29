@@ -131,6 +131,7 @@ Each check states **what to do** and **what must be true**. Values come from the
 | TOK-03 | Inspect any text using tertiary colour | It is `#6c6e81` (`--fg-3`), **not** the old `#9699a6` |
 | TOK-04 | Inspect disabled text (disabled select, unavailable row) | It uses `--fg-disabled` `#9699a6` |
 | TOK-05 | Inspect the border of every input, select, underline input and filter control | It uses `--border-field` `#878ca0`. Cards, dividers and buttons still use `--border-1` |
+| TOK-05b | Inspect table borders, row dividers, cards, panels and the rail divider (design §2.2 scope rule) | **Not** `--border-field`, and **not** darker than in the prototype: they keep `--border-1`, `--border-2`, `--row-divider*`, `--rail-divider`. `--border-field` appears only on input fields |
 | TOK-06 | Hover a row, a menu item and a rail item; then look at an active item and an open-document row | Hover = `#d6e6fa`, active = `#e8eff9`, open row = `#cadcf5`. The three are never swapped (§1) |
 | TOK-07 | Check the font on Hebrew and Latin text | Rubik everywhere, with the listed fallbacks |
 | TOK-08 | Search component CSS for hex, `rgb()`/`rgba()` and shadow values | None outside the `:root` token block (design §2, IGDS R-IGDS-03). Exception: width literals inside `@media` (design §6.1) |
@@ -258,7 +259,7 @@ For each component, check **every state** in its design.md table: default, hover
 |---|---|---|
 | A11Y-01 | Run an automated scan (axe DevTools or Lighthouse) on every screen and every open state | No serious or critical violations. Automated scans don't replace the manual checks below. Recommended: run the same scan automatically on every PR (`@axe-core/playwright`), as IGDS R-A11Y-02 requires |
 | A11Y-02 | Measure text contrast with a contrast checker | ≥ 4.5:1 for normal text, ≥ 3:1 for large text. Pay attention to `--fg-3` text, placeholders, azure links on tinted backgrounds and red error text (A11Y-19, A11Y-20) |
-| A11Y-03 | Measure field-border contrast | ≥ 3:1 against the background (`--border-field`) |
+| A11Y-03 | Measure field-border contrast (input fields only) | ≥ 3:1 against the background (`--border-field`). Table, card and divider lines are out of scope (TOK-05b) |
 | A11Y-04 | Check text on tinted backgrounds (hover, active item, open row) | Text that carries information uses `--fg-1` / `#001E40`, not `--fg-2` or `--fg-3` (§7.2 usage rule) |
 | A11Y-05 | Measure interactive targets on desktop | ≥ 24×24 (WCAG 2.5.8) |
 | A11Y-06 | Keyboard only: complete every acceptance task in §7.3 | All tasks complete without a mouse; focus is always visible; no keyboard trap |
